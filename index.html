@@ -1,0 +1,64 @@
+// Masa çiz
+order.forEach(n=>{
+  const d = document.createElement("div");
+  d.className = "cell";
+  d.id = "c"+n;
+  d.innerText = n;
+  wheel.appendChild(d);
+});
+
+// Komşuları bul (4'lü)
+function neighbors(n){
+  const i = order.indexOf(n);
+  return [-2,-1,0,1,2].map(x => order[(i+x+37)%37]);
+}
+
+// Sayı ekle ve analiz yap
+function add(){
+  const n = Number(document.getElementById("num").value);
+  if(isNaN(n) || n<0 || n>36) return;
+
+  history.push(n);
+  if(history.length > 100) history.shift();
+
+  // Temizle
+  document.querySelectorAll(".cell").forEach(c=>{
+    c.className = "cell";
+  });
+
+  // İlk 100 sayı dolmadan analiz yok
+  if(history.length < 100){
+    document.getElementById("out").innerText =
+      "⏳ " + history.length + " / 100";
+    document.getElementById("num").value="";
+    return;
+  }
+
+  // Ağırlıklı analiz (son 50 = 2 puan)
+  let score = {};
+  history.forEach((x,i)=>{
+    neighbors(x).forEach(y=>{
+      score[y] = (score[y]||0) + (i >= history.length-50 ? 2 : 1);
+    });
+  });
+
+  // En güçlü 2 sayı
+  const best = Object.entries(score)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,2)
+    .map(x=>Number(x[0]));
+
+  // İşaretle
+  best.forEach(x=>{
+    document.getElementById("c"+x).classList.add("hit");
+    neighbors(x).forEach(y=>{
+      document.getElementById("c"+y).classList.add("nei");
+    });
+  });
+
+  document.getElementById("out").innerText =
+    "🎯 OYNA: " + best.join(" – ");
+
+  document.getElementById("num").value="";
+}
+</script>
